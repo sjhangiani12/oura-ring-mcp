@@ -1,0 +1,21 @@
+# Smithery configuration for Oura Ring MCP Server
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - ouraAccessToken
+    properties:
+      ouraAccessToken:
+        type: string
+        description: Your Oura Ring Personal Access Token (get it from https://cloud.ouraring.com/personal-access-tokens)
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['dist/index.js'],
+      env: {
+        OURA_ACCESS_TOKEN: config.ouraAccessToken
+      }
+    })
+  exampleConfig:
+    ouraAccessToken: "your_oura_personal_access_token_here"

@@ -1,0 +1,149 @@
+{
+  "type": "hosted",
+  "stateful": false,
+  "serverCard": {
+    "serverInfo": {
+      "name": "oura-ring-mcp",
+      "version": "1.0.0"
+    },
+    "tools": [
+      {
+        "name": "get_daily_report",
+        "description": "Get a comprehensive daily health report including sleep, readiness, activity, and stress data. This is the main tool for getting an overview of your health for a specific day.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Date in YYYY-MM-DD format. Defaults to today if not specified."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_sleep_data",
+        "description": "Get detailed sleep data including sleep stages, HRV, heart rate, and sleep score contributors.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to yesterday."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_readiness_data",
+        "description": "Get readiness scores and contributors including HRV balance, body temperature, and recovery index.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to yesterday."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_activity_data",
+        "description": "Get daily activity data including steps, calories burned, active time, and activity score.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to yesterday."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_heart_rate",
+        "description": "Get heart rate data over a time period. Returns 5-minute interval heart rate readings.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to today."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_stress_data",
+        "description": "Get daily stress data including stress levels and recovery time.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to yesterday."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_workouts",
+        "description": "Get workout data including activity type, duration, calories, and intensity.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "description": "Start date in YYYY-MM-DD format. Defaults to 7 days ago."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "End date in YYYY-MM-DD format. Defaults to today."
+            }
+          }
+        }
+      },
+      {
+        "name": "get_personal_info",
+        "description": "Get personal information including age, weight, height, and email.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_weekly_trends",
+        "description": "Get a summary of health trends over the past 7 days including average scores and patterns.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "resources": [],
+    "prompts": []
+  },
+  "source": {
+    "commit": "09399c76f52fd5e06821ae41589161286f601551",
+    "branch": "main"
+  }
+}

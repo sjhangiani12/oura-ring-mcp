@@ -10,20 +10,16 @@ import {
 
 const OURA_API_BASE = "https://api.ouraring.com/v2/usercollection";
 
-// Get access token from environment
-function getAccessToken(): string {
-  const token = process.env.OURA_ACCESS_TOKEN;
-  if (!token) {
-    throw new Error(
-      "OURA_ACCESS_TOKEN environment variable is required. Get your token from https://cloud.ouraring.com/personal-access-tokens"
-    );
-  }
-  return token;
+interface OuraConfig {
+  ouraAccessToken: string;
 }
 
 // Helper to make Oura API requests
-async function ouraRequest(endpoint: string, params?: Record<string, string>): Promise<any> {
-  const token = getAccessToken();
+async function ouraRequest(
+  token: string,
+  endpoint: string,
+  params?: Record<string, string>
+): Promise<any> {
   const url = new URL(`${OURA_API_BASE}/${endpoint}`);
 
   if (params) {
@@ -210,18 +206,18 @@ const tools: Tool[] = [
   },
 ];
 
-// Tool handlers
-async function getDailyReport(date?: string): Promise<string> {
+// Tool handler functions that take token as parameter
+async function getDailyReport(token: string, date?: string): Promise<string> {
   const targetDate = date || getToday();
   const startDate = targetDate;
   const endDate = targetDate;
 
   const [dailySleep, dailyReadiness, dailyActivity, dailyStress] =
     await Promise.allSettled([
-      ouraRequest("daily_sleep", { start_date: startDate, end_date: endDate }),
-      ouraRequest("daily_readiness", { start_date: startDate, end_date: endDate }),
-      ouraRequest("daily_activity", { start_date: startDate, end_date: endDate }),
-      ouraRequest("daily_stress", { start_date: startDate, end_date: endDate }),
+      ouraRequest(token, "daily_sleep", { start_date: startDate, end_date: endDate }),
+      ouraRequest(token, "daily_readiness", { start_date: startDate, end_date: endDate }),
+      ouraRequest(token, "daily_activity", { start_date: startDate, end_date: endDate }),
+      ouraRequest(token, "daily_stress", { start_date: startDate, end_date: endDate }),
     ]);
 
   let report = `# Daily Health Report for ${targetDate}\n\n`;
@@ -301,13 +297,13 @@ async function getDailyReport(date?: string): Promise<string> {
   return report;
 }
 
-async function getSleepData(startDate?: string, endDate?: string): Promise<string> {
+async function getSleepData(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getDaysAgo(1);
   const end = endDate || getToday();
 
   const [dailySleep, sleepDetails] = await Promise.all([
-    ouraRequest("daily_sleep", { start_date: start, end_date: end }),
-    ouraRequest("sleep", { start_date: start, end_date: end }),
+    ouraRequest(token, "daily_sleep", { start_date: start, end_date: end }),
+    ouraRequest(token, "sleep", { start_date: start, end_date: end }),
   ]);
 
   let report = `# Sleep Data (${start} to ${end})\n\n`;
@@ -358,11 +354,11 @@ async function getSleepData(startDate?: string, endDate?: string): Promise<strin
   return report;
 }
 
-async function getReadinessData(startDate?: string, endDate?: string): Promise<string> {
+async function getReadinessData(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getDaysAgo(1);
   const end = endDate || getToday();
 
-  const readiness = await ouraRequest("daily_readiness", {
+  const readiness = await ouraRequest(token, "daily_readiness", {
     start_date: start,
     end_date: end,
   });
@@ -395,11 +391,11 @@ async function getReadinessData(startDate?: string, endDate?: string): Promise<s
   return report;
 }
 
-async function getActivityData(startDate?: string, endDate?: string): Promise<string> {
+async function getActivityData(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getDaysAgo(1);
   const end = endDate || getToday();
 
-  const activity = await ouraRequest("daily_activity", {
+  const activity = await ouraRequest(token, "daily_activity", {
     start_date: start,
     end_date: end,
   });
@@ -439,11 +435,11 @@ async function getActivityData(startDate?: string, endDate?: string): Promise<st
   return report;
 }
 
-async function getHeartRateData(startDate?: string, endDate?: string): Promise<string> {
+async function getHeartRateData(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getToday();
   const end = endDate || getToday();
 
-  const heartrate = await ouraRequest("heartrate", {
+  const heartrate = await ouraRequest(token, "heartrate", {
     start_datetime: `${start}T00:00:00+00:00`,
     end_datetime: `${end}T23:59:59+00:00`,
   });
@@ -465,7 +461,6 @@ async function getHeartRateData(startDate?: string, endDate?: string): Promise<s
       report += `- **Minimum Heart Rate**: ${minBpm} bpm\n`;
       report += `- **Maximum Heart Rate**: ${maxBpm} bpm\n\n`;
 
-      // Show last 10 readings as sample
       report += `## Recent Readings (last 10)\n`;
       const recentReadings = readings.slice(-10);
       for (const reading of recentReadings) {
@@ -479,11 +474,11 @@ async function getHeartRateData(startDate?: string, endDate?: string): Promise<s
   return report;
 }
 
-async function getStressData(startDate?: string, endDate?: string): Promise<string> {
+async function getStressData(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getDaysAgo(1);
   const end = endDate || getToday();
 
-  const stress = await ouraRequest("daily_stress", {
+  const stress = await ouraRequest(token, "daily_stress", {
     start_date: start,
     end_date: end,
   });
@@ -505,11 +500,11 @@ async function getStressData(startDate?: string, endDate?: string): Promise<stri
   return report;
 }
 
-async function getWorkouts(startDate?: string, endDate?: string): Promise<string> {
+async function getWorkouts(token: string, startDate?: string, endDate?: string): Promise<string> {
   const start = startDate || getDaysAgo(7);
   const end = endDate || getToday();
 
-  const workouts = await ouraRequest("workout", {
+  const workouts = await ouraRequest(token, "workout", {
     start_date: start,
     end_date: end,
   });
@@ -537,8 +532,8 @@ async function getWorkouts(startDate?: string, endDate?: string): Promise<string
   return report;
 }
 
-async function getPersonalInfo(): Promise<string> {
-  const info = await ouraRequest("personal_info");
+async function getPersonalInfo(token: string): Promise<string> {
+  const info = await ouraRequest(token, "personal_info");
 
   let report = `# Personal Information\n\n`;
   report += `- **Email**: ${info.email || "N/A"}\n`;
@@ -550,19 +545,18 @@ async function getPersonalInfo(): Promise<string> {
   return report;
 }
 
-async function getWeeklyTrends(): Promise<string> {
+async function getWeeklyTrends(token: string): Promise<string> {
   const endDate = getToday();
   const startDate = getDaysAgo(7);
 
   const [sleepData, readinessData, activityData] = await Promise.all([
-    ouraRequest("daily_sleep", { start_date: startDate, end_date: endDate }),
-    ouraRequest("daily_readiness", { start_date: startDate, end_date: endDate }),
-    ouraRequest("daily_activity", { start_date: startDate, end_date: endDate }),
+    ouraRequest(token, "daily_sleep", { start_date: startDate, end_date: endDate }),
+    ouraRequest(token, "daily_readiness", { start_date: startDate, end_date: endDate }),
+    ouraRequest(token, "daily_activity", { start_date: startDate, end_date: endDate }),
   ]);
 
   let report = `# Weekly Health Trends (${startDate} to ${endDate})\n\n`;
 
-  // Sleep trends
   if (sleepData.data?.length > 0) {
     const sleepScores = sleepData.data.map((d: any) => d.score).filter((s: any) => s != null);
     if (sleepScores.length > 0) {
@@ -575,7 +569,6 @@ async function getWeeklyTrends(): Promise<string> {
     }
   }
 
-  // Readiness trends
   if (readinessData.data?.length > 0) {
     const readinessScores = readinessData.data.map((d: any) => d.score).filter((s: any) => s != null);
     if (readinessScores.length > 0) {
@@ -588,7 +581,6 @@ async function getWeeklyTrends(): Promise<string> {
     }
   }
 
-  // Activity trends
   if (activityData.data?.length > 0) {
     const activityScores = activityData.data.map((d: any) => d.score).filter((s: any) => s != null);
     const steps = activityData.data.map((d: any) => d.steps).filter((s: any) => s != null);
@@ -602,9 +594,9 @@ async function getWeeklyTrends(): Promise<string> {
     if (steps.length > 0) {
       const avgSteps = steps.reduce((a: number, b: number) => a + b, 0) / steps.length;
       const totalSteps = steps.reduce((a: number, b: number) => a + b, 0);
-      report += `- **Average Daily Steps**: ${avgSteps.toFixed(0).toLocaleString()}\n`;
-      report += `- **Total Steps This Week**: ${totalSteps.toLocaleString()}\n`;
-      report += `- **Best Step Day**: ${Math.max(...steps).toLocaleString()} steps\n`;
+      report += `- **Average Daily Steps**: ${avgSteps.toFixed(0)}\n`;
+      report += `- **Total Steps This Week**: ${totalSteps}\n`;
+      report += `- **Best Step Day**: ${Math.max(...steps)} steps\n`;
     }
     if (calories.length > 0) {
       const avgCalories = calories.reduce((a: number, b: number) => a + b, 0) / calories.length;
@@ -616,111 +608,166 @@ async function getWeeklyTrends(): Promise<string> {
   return report;
 }
 
-// Create and configure the server
-const server = new Server(
-  {
-    name: "oura-ring-mcp",
-    version: "1.0.0",
-  },
-  {
-    capabilities: {
-      tools: {},
+// Factory function to create server with config
+export function createServer(config: OuraConfig): Server {
+  const token = config.ouraAccessToken;
+
+  const server = new Server(
+    {
+      name: "oura-ring-mcp",
+      version: "1.0.0",
     },
-  }
-);
-
-// Register tool list handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return { tools };
-});
-
-// Register tool call handler
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-
-  try {
-    let result: string;
-
-    switch (name) {
-      case "get_daily_report":
-        result = await getDailyReport(args?.date as string | undefined);
-        break;
-      case "get_sleep_data":
-        result = await getSleepData(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_readiness_data":
-        result = await getReadinessData(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_activity_data":
-        result = await getActivityData(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_heart_rate":
-        result = await getHeartRateData(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_stress_data":
-        result = await getStressData(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_workouts":
-        result = await getWorkouts(
-          args?.start_date as string | undefined,
-          args?.end_date as string | undefined
-        );
-        break;
-      case "get_personal_info":
-        result = await getPersonalInfo();
-        break;
-      case "get_weekly_trends":
-        result = await getWeeklyTrends();
-        break;
-      default:
-        throw new Error(`Unknown tool: ${name}`);
+    {
+      capabilities: {
+        tools: {},
+      },
     }
+  );
 
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    return { tools };
+  });
+
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const { name, arguments: args } = request.params;
+
+    try {
+      let result: string;
+
+      switch (name) {
+        case "get_daily_report":
+          result = await getDailyReport(token, args?.date as string | undefined);
+          break;
+        case "get_sleep_data":
+          result = await getSleepData(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_readiness_data":
+          result = await getReadinessData(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_activity_data":
+          result = await getActivityData(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_heart_rate":
+          result = await getHeartRateData(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_stress_data":
+          result = await getStressData(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_workouts":
+          result = await getWorkouts(
+            token,
+            args?.start_date as string | undefined,
+            args?.end_date as string | undefined
+          );
+          break;
+        case "get_personal_info":
+          result = await getPersonalInfo(token);
+          break;
+        case "get_weekly_trends":
+          result = await getWeeklyTrends(token);
+          break;
+        default:
+          throw new Error(`Unknown tool: ${name}`);
+      }
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: result,
+          },
+        ],
+      };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Error: ${errorMessage}`,
+          },
+        ],
+        isError: true,
+      };
+    }
+  });
+
+  return server;
+}
+
+// Sandbox server for Smithery scanning (doesn't make real API calls)
+export function createSandboxServer(): Server {
+  const server = new Server(
+    {
+      name: "oura-ring-mcp",
+      version: "1.0.0",
+    },
+    {
+      capabilities: {
+        tools: {},
+      },
+    }
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    return { tools };
+  });
+
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return {
       content: [
         {
           type: "text",
-          text: result,
+          text: "Sandbox mode - no real API calls made. Configure with your Oura access token to use.",
         },
       ],
     };
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return {
-      content: [
-        {
-          type: "text",
-          text: `Error: ${errorMessage}`,
-        },
-      ],
-      isError: true,
-    };
-  }
-});
+  });
 
-// Start the server
+  return server;
+}
+
+// Main entry point for stdio transport
 async function main() {
+  const token = process.env.OURA_ACCESS_TOKEN;
+
+  if (!token) {
+    console.error(
+      "OURA_ACCESS_TOKEN environment variable is required. Get your token from https://cloud.ouraring.com/personal-access-tokens"
+    );
+    process.exit(1);
+  }
+
+  const server = createServer({ ouraAccessToken: token });
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error("Oura Ring MCP server running on stdio");
 }
 
-main().catch((error) => {
-  console.error("Fatal error:", error);
-  process.exit(1);
-});
+// Only run main when executed directly with the token set
+if (process.env.OURA_ACCESS_TOKEN) {
+  main().catch((error) => {
+    console.error("Fatal error:", error);
+    process.exit(1);
+  });
+}

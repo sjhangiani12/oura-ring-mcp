@@ -12,13 +12,27 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
+// Extract token from various sources
+function getToken(req: Request): string | undefined {
+  // From query param
+  if (req.query.token) return req.query.token as string;
+  // From Authorization header (Bearer token)
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith("Bearer ")) return authHeader.slice(7);
+  // From X-API-Key header
+  if (req.headers["x-api-key"]) return req.headers["x-api-key"] as string;
+  // From body config
+  if (req.body?.config?.token) return req.body.config.token;
+  return undefined;
+}
+
 // MCP endpoint - handles both GET and POST
 app.all("/mcp", async (req: Request, res: Response) => {
-  const token = (req.query.token as string) || (req.body?.config?.token as string);
+  const token = getToken(req);
 
   if (!token) {
     res.status(400).json({
-      error: "Missing token. Provide your Oura access token as ?token=xxx or in config."
+      error: "Missing token. Provide your Oura access token via Authorization header, X-API-Key header, or ?token= query param."
     });
     return;
   }
@@ -39,11 +53,11 @@ app.all("/mcp", async (req: Request, res: Response) => {
 
 // Also support /sse for backwards compatibility
 app.all("/sse", async (req: Request, res: Response) => {
-  const token = (req.query.token as string) || (req.body?.config?.token as string);
+  const token = getToken(req);
 
   if (!token) {
     res.status(400).json({
-      error: "Missing token. Provide your Oura access token as ?token=xxx or in config."
+      error: "Missing token. Provide your Oura access token via Authorization header, X-API-Key header, or ?token= query param."
     });
     return;
   }

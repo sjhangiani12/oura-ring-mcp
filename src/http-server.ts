@@ -12,6 +12,19 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
+// Well-known MCP discovery endpoint
+app.get("/.well-known/mcp.json", (_req: Request, res: Response) => {
+  res.json({
+    name: "oura-ring-mcp",
+    version: "1.0.0",
+    description: "Oura Ring health data MCP server",
+    transport: {
+      type: "streamable-http",
+      url: "/mcp"
+    }
+  });
+});
+
 // Extract token from various sources
 function getToken(req: Request): string | undefined {
   // From query param
@@ -26,8 +39,8 @@ function getToken(req: Request): string | undefined {
   return undefined;
 }
 
-// MCP endpoint - handles both GET and POST
-app.all("/mcp", async (req: Request, res: Response) => {
+// MCP handler function
+async function handleMCP(req: Request, res: Response) {
   const token = getToken(req);
 
   if (!token) {
@@ -49,34 +62,18 @@ app.all("/mcp", async (req: Request, res: Response) => {
     console.error("MCP error:", error);
     res.status(500).json({ error: "Internal server error" });
   }
-});
+}
 
-// Also support /sse for backwards compatibility
-app.all("/sse", async (req: Request, res: Response) => {
-  const token = getToken(req);
+// Root endpoint for MCP
+app.all("/", handleMCP);
 
-  if (!token) {
-    res.status(400).json({
-      error: "Missing token. Provide your Oura access token via Authorization header, X-API-Key header, or ?token= query param."
-    });
-    return;
-  }
+// /mcp endpoint
+app.all("/mcp", handleMCP);
 
-  try {
-    const server = createServer({ ouraAccessToken: token });
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => crypto.randomUUID(),
-    });
-
-    await server.connect(transport);
-    await transport.handleRequest(req, res);
-  } catch (error) {
-    console.error("MCP error:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+// /sse endpoint for backwards compatibility
+app.all("/sse", handleMCP);
 
 app.listen(PORT, () => {
   console.log(`Oura Ring MCP server running on port ${PORT}`);
-  console.log(`MCP endpoint: http://localhost:${PORT}/mcp`);
+  console.log(`MCP endpoints: /, /mcp, /sse`);
 });

@@ -13,12 +13,21 @@ app.get("/health", (_req: Request, res: Response) => {
 });
 
 // MCP endpoint - handles both GET and POST
+// Smithery passes config via query params (e.g., ?ouraAccessToken=xxx)
 app.all("/mcp", async (req: Request, res: Response) => {
-  const token = (req.query.token as string) || (req.body?.config?.token as string);
+  // Support multiple ways of passing the token:
+  // 1. Smithery's config query param: ?ouraAccessToken=xxx
+  // 2. Legacy query param: ?token=xxx
+  // 3. Request body: { config: { token: xxx } } or { config: { ouraAccessToken: xxx } }
+  const token =
+    (req.query.ouraAccessToken as string) ||
+    (req.query.token as string) ||
+    (req.body?.config?.ouraAccessToken as string) ||
+    (req.body?.config?.token as string);
 
   if (!token) {
     res.status(400).json({
-      error: "Missing token. Provide your Oura access token as ?token=xxx or in config."
+      error: "Missing token. Provide your Oura access token as ?ouraAccessToken=xxx"
     });
     return;
   }
@@ -39,11 +48,15 @@ app.all("/mcp", async (req: Request, res: Response) => {
 
 // Also support /sse for backwards compatibility
 app.all("/sse", async (req: Request, res: Response) => {
-  const token = (req.query.token as string) || (req.body?.config?.token as string);
+  const token =
+    (req.query.ouraAccessToken as string) ||
+    (req.query.token as string) ||
+    (req.body?.config?.ouraAccessToken as string) ||
+    (req.body?.config?.token as string);
 
   if (!token) {
     res.status(400).json({
-      error: "Missing token. Provide your Oura access token as ?token=xxx or in config."
+      error: "Missing token. Provide your Oura access token as ?ouraAccessToken=xxx"
     });
     return;
   }

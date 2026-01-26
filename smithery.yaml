@@ -1,6 +1,7 @@
 # Smithery configuration for Oura Ring MCP Server
+# Using HTTP type (stdio was deprecated by Smithery on September 7, 2025)
 startCommand:
-  type: stdio
+  type: http
   configSchema:
     type: object
     required:
@@ -8,14 +9,7 @@ startCommand:
     properties:
       ouraAccessToken:
         type: string
-        description: Your Oura Ring Personal Access Token (get it from https://cloud.ouraring.com/personal-access-tokens)
-  commandFunction: |-
-    (config) => ({
-      command: 'node',
-      args: ['dist/index.js'],
-      env: {
-        OURA_ACCESS_TOKEN: config.ouraAccessToken
-      }
-    })
+        title: "Oura Access Token"
+        description: "Your Oura Ring Personal Access Token (get it from https://cloud.ouraring.com/personal-access-tokens)"
   exampleConfig:
     ouraAccessToken: "your_oura_personal_access_token_here"
